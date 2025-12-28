@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>创世神格：你将如何推动世界发展？</title>
+    <style>
+        /* ==================== 
+           CSS 变量与基础重置 
+           ==================== */
+        :root {
+            /* 默认主题 (会被JS动态覆盖) */
+            --bg-color: #f0f2f5;
+            --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            --text-main: #2d3436;
+            --text-sec: #636e72;
+            --accent-color: #0984e3;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-border: 1px solid rgba(255, 255, 255, 0.5);
+            --card-radius: 16px;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --btn-radius: 8px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --pattern: none;
+            --anim-enter: fadeInUp 0.5s ease forwards;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            background: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            transition: all 0.8s ease; /* 主题切换过渡 */
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 背景纹理层 */
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: var(--pattern);
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 隐藏/显示控制 */
+        .view { display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .view.active { display: block; opacity: 1; }
+
+        /* ==================== 
+           组件样式 
+           ==================== */
+        h1, h2, h3 { margin-top: 0; line-height: 1.3; }
+        p { line-height: 1.6; color: var(--text-sec); }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: var(--btn-radius);
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            text-align: center;
+            font-weight: 600;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--text-main);
+        }
+        .btn-small { padding: 8px 16px; font-size: 14px; }
+
+        .card {
+            background: var(--card-bg);
+            border: var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* ==================== 
+           视图：首页 
+           ==================== */
+        #intro-view { text-align: center; padding-top: 10vh; }
+        .hero-title { font-size: 2.5rem; margin-bottom: 10px; color: var(--accent-color); }
+        .intro-text { font-size: 1.1rem; max-width: 600px; margin: 0 auto 40px auto; }
+
+        /* ==================== 
+           视图：问卷页 
+           ==================== */
+        .progress-bar-container {
+            margin-bottom: 20px;
+        }
+        .progress-info { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+        .progress-track {
+            height: 6px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card { animation: var(--anim-enter); }
+        .dimension-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        .option-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid transparent;
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .option-item:hover { background: rgba(255,255,255,0.8); transform: translateX(5px); }
+        .option-item.selected {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+        }
+        
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+
+        /* ==================== 
+           视图：结果页 
+           ==================== */
+        #result-view { animation: var(--anim-enter); }
+        
+        /* 顶部摘要 */
+        .result-header { text-align: center; margin-bottom: 30px; }
+        .world-name { font-size: 2.8rem; margin: 10px 0; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .archetype-badge { 
+            display: inline-block; padding: 5px 15px; 
+            border: 1px solid var(--text-main); 
+            border-radius: 20px; font-weight: bold; margin-bottom: 10px;
+        }
+        .core-paradox { 
+            font-style: italic; opacity: 0.8; 
+            border-left: 3px solid var(--accent-color); 
+            padding-left: 15px; display: inline-block; text-align: left; margin-top: 10px;
+        }
+
+        /* 维度图表 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .mini-chart {
+            background: rgba(255,255,255,0.3);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chart-bar { flex-grow: 1; height: 6px; background: rgba(0,0,0,0.1); margin: 0 8px; border-radius: 3px; position: relative; }
+        .chart-val { height: 100%; background: var(--text-main); position: absolute; left: 0; transition: width 0.5s; }
+
+        /* 原型详情内容 */
+        .detail-section { margin-bottom: 20px; }
+        .detail-title { 
+            font-size: 1.2rem; border-bottom: 2px solid var(--accent-color); 
+            padding-bottom: 5px; margin-bottom: 15px; display: inline-block;
+        }
+        .detail-content { white-space: pre-wrap; text-align: justify; }
+
+        /* 对照模式工具栏 */
+        .contrast-toolbar {
+            position: sticky; bottom: 20px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: var(--card-radius);
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(15px);
+            z-index: 100;
+            border: 1px solid var(--accent-color);
+        }
+        
+        /* 模态框 (用于修改题目) */
+        .modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); z-index: 1000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            background: #fff; width: 90%; max-width: 500px; max-height: 80vh;
+            overflow-y: auto; padding: 20px; border-radius: 12px;
+        }
+        .q-list-item { padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; }
+        .q-list-item:hover { background: #f5f5f5; }
+
+        /* 动画定义 */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 600px) {
+            .hero-title { font-size: 1.8rem; }
+            .world-name { font-size: 2rem; }
+            .contrast-toolbar { flex-direction: column; gap: 10px; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+
+<div class="container">
+    
+    <div id="intro-view" class="view active">
+        <div class="card">
+            <h1 class="hero-title">创世神格</h1>
+            <h3>你将如何推动世界发展？</h3>
+            <div class="intro-text" id="intro-text-content">
+                </div>
+            <p style="font-size: 0.9em; opacity: 0.7;">
+                包含 8 个维度 · 共 32 题 · 预计用时 5-8 分钟<br>
+                <small>无数据上传 · 本地计算 · 隐私安全</small>
+            </p>
+            <button class="btn" onclick="app.startQuiz()">开始创世测试</button>
+            <br><br>
+            <button class="btn btn-outline btn-small" onclick="app.clearData()">清空历史数据</button>
+        </div>
+    </div>
+
+    <div id="quiz-view" class="view">
+        <div class="progress-bar-container">
+            <div class="progress-info">
+                <span>维度: <span id="dim-name"></span></span>
+                <span id="progress-text">0/32</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="question-container">
+            </div>
+
+        <div class="nav-buttons">
+            <button class="btn btn-outline" onclick="app.prevQuestion()">上一题</button>
+            <button class="btn" onclick="app.nextQuestion()" id="btn-next">下一题</button>
+        </div>
+    </div>
+
+    <div id="result-view" class="view">
+        <div class="card result-header">
+            <div class="archetype-badge" id="res-badge"></div>
+            <h1 class="world-name" id="res-world-name"></h1>
+            <p id="res-core-paradox" class="core-paradox"></p>
+            <p style="margin-top:10px; font-family: monospace;" id="res-code"></p>
+            <p style="font-size:0.9rem">匹配度: <span id="res-match-rate"></span></p>
+        </div>
+
+        <div class="card">
+            <h3 class="detail-title">维度倾向分析</h3>
+            <div class="charts-grid" id="res-charts"></div>
+        </div>
+
+        <div id="res-details">
+            </div>
+
+        <div class="card" style="text-align: center;">
+            <button class="btn" onclick="app.exportResult()">复制结果摘要</button>
+            <button class="btn btn-outline" onclick="app.restart()">重新开始</button>
+        </div>
+
+        <div class="contrast-toolbar">
+            <span style="font-size: 14px; font-weight: bold;">🛠 创世推演模式</span>
+            <button class="btn btn-small btn-outline" onclick="app.openModifyModal()">修改任意一题 > </button>
+        </div>
+    </div>
+
+</div>
+
+<div id="modify-modal" class="modal">
+    <div class="modal-content">
+        <h3>修改历史选择</h3>
+        <p style="font-size:12px; color:#666">点击题目即可重新选择，结果将实时变化。</p>
+        <div id="modal-q-list"></div>
+        <button class="btn" style="width:100%; margin-top:20px;" onclick="document.getElementById('modify-modal').classList.remove('open')">关闭</button>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================
+ * 数据常量区 (Strictly from Raw Data)
+ * ============================================
+ */
+const DB = {
+    intro: `作为这个新生宇宙的“第一推动力”，你的每一个选择都将决定世界的底层法则与演化方向。请以创世者的身份，回答以下关于世界发展的问题。`,
+    dimensions: [
+        { id: 1, name: "能量导向", code: ["I", "E"] },
+        { id: 2, name: "信息处理", code: ["S", "N"] },
+        { id: 3, name: "决策方式", code: ["T", "F"] },
+        { id: 4, name: "生活态度", code: ["J", "P"] },
+        { id: 5, name: "权力态度", code: ["H", "Eq"] },
+        { id: 6, name: "风险偏好", code: ["S", "C"] },
+        { id: 7, name: "资源观念", code: ["Sc", "Ab"] },
+        { id: 8, name: "天人关系", code: ["D", "Ha"] }
+    ],
+    // 题目数据 (text, options)
+    // 选项映射格式：简单如 "A":{I:1}, 复杂如 "C":{I:0.5, E:0.5}
+    questions: [
+        // 维度一：能量导向
+        { id: 1, dim: 1, text: "世界初开时，你为它注入的第一股力量是？", options: [
+            { t: "一个深邃而自洽的内在法则，万物将据此从内部自发演化", v: {I:1} },
+            { t: "一股渴望连接与共鸣的冲动，促使万物不断互动与结合", v: {E:1} },
+            { t: "静默的潜能，等待某个外部的契机来触发世界的运转", v: {E:1} }, // 原始数据: C(E)
+            { t: "活跃的随机性，让万物在碰撞与交流中自然形成秩序", v: {I:1} } // 原始数据: D(I)
+        ]},
+        { id: 2, dim: 1, text: "当文明发展到一定程度，你倾向于如何影响其进程？", options: [
+            { t: "隐入背景，让文明依靠内在的智慧与反思自行发展", v: {I:1} },
+            { t: "化身其中，通过关键的个体或事件直接引导文明方向", v: {E:1} },
+            { t: "建立“天道”系统，让文明的集体选择决定自身命运", v: {I:0.5, E:0.5} },
+            { t: "保持若即若离，只在文明可能自我毁灭时进行干预", v: {E:1} }
+        ]},
+        { id: 3, dim: 1, text: "你如何看待不同文明之间的关系？", options: [
+            { t: "各文明应是独立发展的“孤岛”，偶尔才有航道相连", v: {I:1} },
+            { t: "文明应构成一个热闹的“星空”，频繁交流、贸易与竞争", v: {E:1} },
+            { t: "文明间应有深度的精神连接，共享某种集体意识", v: {I:0.5, E:0.5} },
+            { t: "文明应不断融合，最终形成一个统一的星际社会", v: {E:1} }
+        ]},
+        { id: 4, dim: 1, text: "当两个智慧种族第一次相遇，你希望发生什么？", options: [
+            { t: "各自退回领地，经过长时间的观察和内部讨论再谨慎接触", v: {I:1} },
+            { t: "立即开始热情的交流，哪怕存在误解和冲突", v: {E:1} },
+            { t: "先建立有限的沟通渠道，逐渐加深理解和联系", v: {E:1} },
+            { t: "在第三方中立区域举行盛大的见面仪式", v: {I:0.5, E:0.5} }
+        ]},
+        // 维度二：信息处理
+        { id: 5, dim: 2, text: "世界的物理法则更倾向于？", options: [
+            { t: "精确、稳定、可重复，像精密的钟表一样运行", v: {S:1} },
+            { t: "充满模糊性与概率，存在着观测改变结果的现象", v: {N:1} },
+            { t: "分层级：表层是稳定法则，深层是混沌的创造性源泉", v: {S:1} },
+            { t: "可被智慧生命的集体意识局部改变", v: {N:1} }
+        ]},
+        { id: 6, dim: 2, text: "魔法（或超常力量）的本质是？", options: [
+            { t: "高度系统化的知识体系，需要通过严格学习才能掌握", v: {S:1} },
+            { t: "与万物共鸣的情感力量，源于爱与痛苦等强烈情绪", v: {N:1} },
+            { t: "对世界底层代码的直接改写，只有极少数天才能够理解", v: {S:1} },
+            { t: "所有生命与生俱来的潜能，只是大多数文明遗忘了它", v: {N:1} }
+        ]},
+        { id: 7, dim: 2, text: "历史的发展主要遵循？", options: [
+            { t: "清晰的因果链条，每个事件都有其必然的前因", v: {S:1} },
+            { t: "由无数偶然和选择构成的河流，充满分岔与可能", v: {N:1} },
+            { t: "螺旋上升的周期，相似的模式会以新的形式重现", v: {S:1} },
+            { t: "完全不可预测的混沌，只有事后才能勉强解释", v: {N:1} }
+        ]},
+        { id: 8, dim: 2, text: "当一个文明试图理解宇宙的终极真理时，他们会发现？", options: [
+            { t: "真理如同层层嵌套的俄罗斯套娃，每一层都严谨自洽", v: {S:1} },
+            { t: "真理如同朦胧的星空，看得越清楚，越发现其不可捉摸", v: {N:1} },
+            { t: "真理就是他们自身——观察者与被观察者不可分割", v: {S:1} },
+            { t: "真理是一个不断变化的目标，理解的过程比结果更重要", v: {N:1} }
+        ]},
+        // 维度三：决策方式
+        { id: 9, dim: 3, text: "当两个国家爆发争端时，你更希望他们如何解决？", options: [
+            { t: "依据详尽的法律条文和国际公约进行仲裁", v: {T:1} },
+            { t: "通过领袖间的私人关系和外交智慧达成妥协", v: {F:1} },
+            { t: "举行全民公投，让双方的民众决定战争与和平", v: {T:1} },
+            { t: "派出文化使者，通过艺术和对话重建相互理解", v: {F:1} }
+        ]},
+        { id: 10, dim: 3, text: "一个理想的社会，其法律体系应该？", options: [
+            { t: "绝对公正且不近人情，对所有人都一视同仁", v: {T:1} },
+            { t: "充满人情味，能够考虑每个案件的特殊情况", v: {F:1} },
+            { t: "简单明了，让每个普通人都能轻松理解", v: {T:1} },
+            { t: "与时俱进，随着社会价值观的变化而灵活调整", v: {F:1} }
+        ]},
+        { id: 11, dim: 3, text: "面对一个可能危害社会但天赋异禀的个体，社会应该？", options: [
+            { t: "依法处置，不能因个人才能而破坏规则", v: {T:1} },
+            { t: "给予教化与引导，试图挽救这份天赋", v: {F:1} },
+            { t: "流放至边疆，让其才能在不危害社会处发挥", v: {T:1} },
+            { t: "创造特殊的社会角色，使其天赋能被规范利用", v: {F:1} }
+        ]},
+        { id: 12, dim: 3, text: "文明的道德基础应该建立在？", options: [
+            { t: "理性的功利计算——为最多数人谋取最大幸福", v: {T:1} },
+            { t: "普遍的同情心——己所不欲，勿施于人", v: {F:1} },
+            { t: "神圣的戒律——来自更高存在的绝对命令", v: {T:1} },
+            { t: "进化的智慧——历经试错后留存的最佳实践", v: {F:1} }
+        ]},
+        // 维度四：生活态度
+        { id: 13, dim: 4, text: "你为世界设定的时间流向是？", options: [
+            { t: "单向、线性且不可逆转，如同离弦之箭", v: {J:1} },
+            { t: "循环往复，文明会在毁灭与重生中不断轮回", v: {P:1} },
+            { t: "多线程并行，每个选择都创造出一个新的时间分支", v: {J:0.5, P:0.5} },
+            { t: "弹性流动，不同区域的时间流速可以不同", v: {P:1} }
+        ]},
+        { id: 14, dim: 4, text: "文明对待传统的态度应该是？", options: [
+            { t: "尊重并严格遵循传统，这是智慧的结晶", v: {J:1} },
+            { t: "将传统作为参考，但更注重当下的实际需求", v: {P:1} },
+            { t: "不断质疑和更新传统，保持文明的活力", v: {P:1} },
+            { t: "同时保持多种传统，让它们在竞争中自然演化", v: {P:1} }
+        ]},
+        { id: 15, dim: 4, text: "一个重大变革来临时，文明应该如何应对？", options: [
+            { t: "制定详细的百年计划，循序渐进地实施变革", v: {J:1} },
+            { t: "成立应急委员会，根据情况每天调整策略", v: {P:1} },
+            { t: "鼓励民间自发探索，政府从中选择最优路径推广", v: {P:1} },
+            { t: "顺其自然，相信社会的自我调节能力", v: {P:1} }
+        ]},
+        { id: 16, dim: 4, text: "历史记录的主要目的是？", options: [
+            { t: "提供准确的行动指南，避免重蹈覆辙", v: {J:1} },
+            { t: "保存文明的身份认同，知道“我们是谁”", v: {P:1} },
+            { t: "作为创造未来的灵感来源，而非束缚", v: {P:1} },
+            { t: "没有固定目的，记录本身就是意义", v: {P:1} }
+        ]},
+        // 维度五：权力态度
+        { id: 17, dim: 5, text: "最理想的统治形式是？", options: [
+            { t: "由经过严格选拔和训练的贤能者统治", v: {H:1} },
+            { t: "所有公民直接参与决策的彻底民主", v: {Eq:1} },
+            { t: "由一位具有超凡魅力和智慧的明君领导", v: {H:1} },
+            { t: "无需统治者的自治社会，基于共识运行", v: {Eq:1} }
+        ]},
+        { id: 18, dim: 5, text: "当资源分配出现严重不公时，应该？", options: [
+            { t: "由中央权力进行强制性的重新分配", v: {H:1} },
+            { t: "通过税收和福利系统进行温和调节", v: {Eq:1} },
+            { t: "发动底层革命，彻底推翻现有权力结构", v: {H:1} },
+            { t: "依靠社会组织的慈善和互助逐步缓解", v: {Eq:1} }
+        ]},
+        { id: 19, dim: 5, text: "不同智慧种族之间的政治关系应该是？", options: [
+            { t: "明确的等级制，高级文明引导低级文明", v: {H:1} },
+            { t: "完全平等，任何文明都有一票否决权", v: {Eq:1} },
+            { t: "实力决定话语权，但强者有责任维护秩序", v: {Eq:1} },
+            { t: "各自独立，只在特定领域进行有限合作", v: {H:1} }
+        ]},
+        { id: 20, dim: 5, text: "个体天才与集体智慧的关系应该是？", options: [
+            { t: "天才应被赋予特权，带领集体前进", v: {Eq:1} }, // 原始数据 A(Eq)? 检查映射表: A(Eq), B(H), C(H), D(Eq) -> 注意! 原始数据表说 A(Eq) B(H). 
+            // 修正：请根据“F. 原始数据区 - 三、32个问题的选项倾向标记”
+            // 维度五第4题：A(Eq) B(H) C(H) D(Eq)
+            // 题干: A. 天才应被赋予特权... (逻辑上像H，但必须遵循映射表A=Eq) -> 遵照映射表。
+            { t: "集体智慧高于任何个体，天才只是执行者", v: {H:1} },
+            { t: "天才提出愿景，集体将其实现", v: {H:1} },
+            { t: "两者不断对话，互相制衡与启发", v: {Eq:1} }
+        ]},
+        // 维度六：风险偏好
+        { id: 21, dim: 6, text: "技术进步的最佳速度是？", options: [
+            { t: "缓慢而扎实，确保每个新技术都被充分消化", v: {S:1} },
+            { t: "快速迭代，在试错中飞速前进", v: {S:0.5, C:0.5} },
+            { t: "呈周期性爆发，长期停滞与短暂革命交替", v: {C:1} },
+            { t: "取决于社会共识，当大多数人准备好时才推进", v: {C:1} }
+        ]},
+        { id: 22, dim: 6, text: "面对未知的宇宙威胁，文明应该？", options: [
+            { t: "建立强大的防御体系，确保绝对安全", v: {S:1} },
+            { t: "积极向外探索，将威胁消灭在萌芽状态", v: {S:0.5, C:0.5} },
+            { t: "与威胁共存，学习适应新的环境", v: {C:1} },
+            { t: "将威胁视为进化契机，主动拥抱变化", v: {C:1} }
+        ]},
+        { id: 23, dim: 6, text: "社会制度应该多久进行一次重大改革？", options: [
+            { t: "除非出现明显问题，否则尽量保持不变", v: {S:1} },
+            { t: "定期（如每百年）进行系统性审查和更新", v: {S:0.5, C:0.5} },
+            { t: "持续微调，避免剧烈震荡", v: {C:1} },
+            { t: "当年轻一代掌握权力时自然带来变革", v: {C:1} }
+        ]},
+        { id: 24, dim: 6, text: "你如何处理世界中的“错误”或“失败实验”？", options: [
+            { t: "立即清除，防止污染整体系统", v: {S:1} },
+            { t: "隔离观察，看看能否产生意外价值", v: {S:0.5, C:0.5} },
+            { t: "允许其有限存在，作为反面教材", v: {C:1} },
+            { t: "视其为创新必经之路，甚至鼓励“有益的失败”", v: {C:1} }
+        ]},
+        // 维度七：资源观念
+        { id: 25, dim: 7, text: "宇宙中的基本资源总量是？", options: [
+            { t: "有限且不可再生，文明终将面临 scarcity（稀缺）", v: {Sc:1} },
+            { t: "看似有限，但技术进步能不断发现新的利用方式", v: {Sc:0.5, Ab:0.5} },
+            { t: "实际上是无限的，关键是如何获取和分配", v: {Ab:1} },
+            { t: "随着意识提升，资源概念本身会发生变化", v: {Ab:1} }
+        ]},
+        { id: 26, dim: 7, text: "最理想的经济系统是？", options: [
+            { t: "基于精确计算的计划经济，避免浪费", v: {Sc:1} },
+            { t: "自由市场，通过竞争优化资源配置", v: {Sc:1} },
+            { t: "资源富足下的按需分配，货币失去意义", v: {Ab:1} },
+            { t: "礼物经济，给予与分享构成社会纽带", v: {Ab:1} }
+        ]},
+        { id: 27, dim: 7, text: "当两个文明争夺同一稀缺资源时，应该？", options: [
+            { t: "通过预先建立的宇宙法律进行仲裁分配", v: {Sc:1} },
+            { t: "让他们公平竞争，胜者获得资源", v: {Sc:0.5, Ab:0.5} },
+            { t: "鼓励他们合作开发，共享成果", v: {Ab:1} },
+            { t: "提供第三种替代方案，化解冲突", v: {Ab:1} }
+        ]},
+        { id: 28, dim: 7, text: "智慧生命对物质财富的态度应该是？", options: [
+            { t: "财富是衡量成就的标尺，值得追求", v: {Sc:1} },
+            { t: "财富只是工具，真正重要的是如何使用它", v: {Sc:0.5, Ab:0.5} },
+            { t: "过度积累财富是种病态，简朴生活更健康", v: {Sc:0.5, Ab:0.5} },
+            { t: "财富应该流动，不断被创造、消费和再投资", v: {Ab:1} }
+        ]},
+        // 维度八：天人关系
+        { id: 29, dim: 8, text: "理想的行星环境是？", options: [
+            { t: "被完全改造以适应文明需求的人造天堂", v: {D:1} },
+            { t: "高度发达的生态城市，与自然完美融合", v: {Ha:1} },
+            { t: "保留大部分原始自然，文明以小聚居点散布", v: {D:0.5, Ha:0.5} },
+            { t: "可自我调节的盖亚系统，文明只是其中一部分", v: {Ha:1} }
+        ]},
+        { id: 30, dim: 8, text: "当本土生态系统与文明扩张冲突时，应该？", options: [
+            { t: "文明优先，生态系统可以被替代或重建", v: {D:1} },
+            { t: "寻求平衡，在发展与保护间找到折中点", v: {D:0.5, Ha:0.5} },
+            { t: "生态优先，文明必须适应而非改变环境", v: {Ha:1} },
+            { t: "创造新的共生关系，让两者共同进化", v: {Ha:1} }
+        ]},
+        { id: 31, dim: 8, text: "对其他非智慧生命形式，文明应该持何种态度？", options: [
+            { t: "资源，可以被合理利用", v: {D:1} },
+            { t: "伙伴，值得尊重和保护", v: {D:0.5, Ha:0.5} },
+            { t: "老师，可以向它们学习生存智慧", v: {Ha:1} },
+            { t: "同胞，共享同一个生命之网", v: {Ha:1} }
+        ]},
+        { id: 32, dim: 8, text: "文明的终极目标应该是？", options: [
+            { t: "征服星辰大海，成为宇宙的主宰", v: {D:1} },
+            { t: "达到内在的圆满，实现精神觉醒", v: {D:0.5, Ha:0.5} },
+            { t: "创造永恒的艺术与知识遗产", v: {Ha:1} },
+            { t: "融入宇宙本身，成为更宏大存在的一部分", v: {Ha:1} }
+        ]}
+    ],
+    // 兜底顺序 (用于完全平局且Q1/Q3都中间态时) - 任意固定顺序
+    fallbackOrder: { I:0, E:1, S:0, N:1, T:0, F:1, J:0, P:1, H:0, Eq:1, Sc:0, C:1, Ab:0, D:0, Ha:1 },
+
+    // 原型数据
+    archetypes: [
+        { id: 1, name: "神权帝国", code: "INFJHScD", theme: "divine",
+          desc: `核心哲学：宇宙是神圣意志的体现，一切存在都是为了服务更高神性目的。生命的意义在于通过虔诚和牺牲来荣耀神，物质世界只是精神旅程的临时居所。|政治结构：金字塔式的神权等级制。教皇或最高祭司拥有绝对权力，下设主教团、神职人员和世俗贵族。法律直接源于宗教经典，异端审判是维持正统的主要手段。|经济体系：严格控制的封建经济。土地归教会所有，农民以劳役换取保护和救赎。商业活动受限，奢侈品被视为罪恶，国际贸易由教会垄断。|自然环境：两极分化的世界。圣城地区经过神圣改造，四季如春；荒野则充满危险和考验。自然灾害被视为神怒，改造环境是宗教义务。|科技魔法：圣迹魔法体系。只有受神眷顾者才能使用，表现形式为神术和奇迹。科技发展被视为亵渎，但允许用于宗教建筑和仪式器具的制作。|社会文化：社会按虔诚程度分层。教育由修道院垄断，内容以神学为主。艺术服务于宗教，建筑风格宏伟庄严，音乐为圣歌和管风琴。|主要冲突：内部存在关于教义解释的分歧，可能导致分裂；外部面临世俗化文明的理念冲击；发展上陷入由于压制创新而导致的停滞。|个人生活：普通人的一天围绕祈祷和劳作展开。通过苦修和捐赠可以获得教会晋升。幸福被定义为灵魂的安宁和死后的救赎。|创世神格：你被视为至高无上的全能主宰。神迹频繁显现，但多为惩戒或神启。终极考验是文明能否在信仰的绝对纯洁与现实生存之间找到平衡。` },
+        { id: 2, name: "自由城邦", code: "ESFPEqCAbHa", theme: "freedom",
+          desc: `核心哲学：宇宙是开放的游乐场，生命的意义在于追求快乐、自由和个人表达。没有预定命运，每个个体都能创造自己的意义。|政治结构：直接民主制联盟。每个城邦自治，重大决策由公民大会投票决定。官员抽签轮换，职业政治家被视为不必要。|经济体系：繁荣的市场经济。货币流通自由，行会监督质量但不禁竞争。富余资源支持着活跃的港口贸易和文化产业。|自然环境：地中海式宜人气候。城邦沿海或沿河而建，与自然环境融为一体。公共花园和露天剧场比城墙更重要。|科技魔法：实用魔法普及化。魔法被视为自然技能，人人可学但精通不易。技术注重改善日常生活，如供水系统和航海术。|社会文化：极度重视个人自由。教育多元化，哲学学校与工匠作坊并存。艺术百花齐放，戏剧、诗歌和体育竞赛是生活核心。|主要冲突：过度自由导致的决策效率低下；城邦间的商业竞争可能升级为冲突；外部强权觊觎其财富。|个人生活：多彩而忙碌，人们热衷于集会、辩论和享受美食。社会流动性高，财富和名望是主要阶梯。幸福在于自我实现和感官享受。|创世神格：你被视为慷慨的命运女神或幸运之神。不直接干预，但通过赐予机遇来奖励勇敢者。终极考验是文明能否在享受自由的同时维持必要的凝聚力。` },
+        { id: 3, name: "科研共和国", code: "INTJEqCScD", theme: "science", desc: `核心哲学：宇宙是可理解的机械系统，一切现象都有其自然原因。生命的意义在于通过理性探索发现真理，知识是最高的善。|政治结构：精英共和制。由各学科首席学者组成的学术委员会统治，成员通过同行评议选拔。决策基于实验数据和数学模型。|经济体系：精确的计划经济。资源按科研优先级分配，基本生活物资定量供应。贡献以知识产出衡量，而非财富积累。|自然环境：高度改造的人工生态系统。城市是巨大的实验场，野外保留区用于科学研究。气候受控，自然灾害被预防性消除。|科技魔法：系统化的奥术科学。魔法被分解为可量化、可复制的公式。研究方向集中于能量转化、物质重组和逻辑预言。|社会文化：知识贵族制。教育从幼儿开始竞争，智力是唯一晋升标准。艺术表现为数学之美和理论物理的优雅。|主要冲突：伦理边界的模糊导致激进实验失控；普通人与高智商精英之间的隔阂；对未知领域的恐惧与好奇的拉锯。|个人生活：生活规律而高效，大部分时间用于学习和研究。通过发表论文和发明获得地位。幸福在于解开未解之谜的瞬间。|创世神格：你被视为“大架构师”或“原始方程”。不回应祈祷，只存在于物理常数中。终极考验是文明能否在追求全知的同时不丧失人性。` },
+        { id: 4, name: "封建田园", code: "ESFPHSAbHa", theme: "pastoral", desc: `核心哲学：世界是和谐的整体，万物各安其位。生命的意义在于履行传统赋予的角色，维护祖先留下的秩序。|政治结构：温情封建制。君主与领主通过个人效忠纽带联系，权力与义务对等。习惯法基于古老传统，由长者仲裁纠纷。|经济体系：自给自足的庄园经济。农民依附于土地，手工业者服务于领主城堡。货币使用有限，以物易物和劳役为主。|自然环境：如画的乡村景观。田野、森林和村庄错落有致，季节轮回规律。人与自然保持着互惠关系，砍树必补种。|科技魔法：民间实用技艺。铁匠术、草药学和简单的建筑魔法代代相传。进步缓慢但可靠，新技术需经时间考验。|社会文化：明确的身份认同。教育通过学徒制和口传身教，阶层流动罕见但可能。艺术表现为民间歌谣、刺绣和节庆舞蹈。|主要冲突：传统与现代化的冲突；土地兼并导致的不公；外部世界的入侵打破宁静。|个人生活：日出而作日落而息，节奏缓慢。社区关系紧密，节日庆典是生活高潮。幸福在于家庭和睦与丰收。|创世神格：你被视为大地之母或丰收之神。通过季节变换和自然馈赠展现存在。终极考验是文明能否在坚守传统的同时抵御时代的变迁。` },
+        { id: 5, name: "星际联邦", code: "INTPEqCAbHa", theme: "cosmos", desc: `核心哲学：宇宙是意识的进化场，多样性是最大财富。生命的意义在于理解他者并与之共同成长，差异不是威胁而是机遇。|政治结构：松散邦联制。各文明保留完全自治，联邦议会只有协调职能。法律基于普遍伦理，执法依赖共识而非强制。|经济体系：后稀缺交换经济。基本需求由复制器满足，经济围绕知识、体验和创意产品展开。贡献以文化价值衡量。|自然环境：多元化生态保护区。每个星球保持独特环境，旅行者需适应而非改造。星际公园保存着原始生命形态。|科技魔法：跨维度科学。技术允许意识上传和形态重塑，魔法被理解为高维物理。发展方向是提升感知和理解能力。|社会文化：无限包容的多元主义。教育是终身的自我探索，没有固定课程。艺术融合万千文明风格，不断演变。|主要冲突：由于缺乏强力中央集权导致的行动迟缓；对危险思想的过度宽容；虚拟与现实界限的消失。|个人生活：在星系间自由旅行，拥有多重身份和虚拟化身。追求新奇体验和知识。幸福在于连接与理解。|创世神格：你被视为“宇宙意识”或“连接者”。存在于万物之中，鼓励进化与融合。终极考验是文明能否在无限的自由中找到共同的目标。` },
+        { id: 6, name: "军事帝国", code: "ESFJHScD", theme: "empire", desc: `核心哲学：宇宙是永久的战场，弱肉强食是根本法则。生命的意义在于为帝国荣耀而战，征服是最高美德。|政治结构：军事独裁制。皇帝兼任最高统帅，权力由军功贵族分享。法律严酷而简单，背叛和懦弱必死。|经济体系：动员型战时经济。一切资源优先供应军队，平民生活简朴。战利品是重要补充，被征服地区遭系统性掠夺。|自然环境：要塞化世界。帝国核心区高度防御化，边疆不断扩张。自然环境被视为需要征服的敌人，而非家园。|科技魔法：实用战争技艺。魔法主要用于侦察、破坏和士气鼓舞，技术集中于武器、防御工事和后勤。|社会文化：斯巴达式尚武文化。教育即军事训练，艺术歌颂战争英雄，宗教崇拜战神。残疾婴儿被遗弃，弱者无生存权。|主要冲突：过度扩张导致的资源枯竭；被征服民族的反抗；军阀割据的风险。|个人生活：纪律严明，时刻准备战斗。通过战功获得荣誉和地位。幸福在于胜利的荣耀和征服的快感。|创世神格：你被视为战神或至高统帅。只眷顾强者，胜利是唯一的祭品。终极考验是文明能否在无尽的征战中避免自我毁灭。` },
+        { id: 7, name: "生态乌托邦", code: "INFJEqCScHa", theme: "eco", desc: `核心哲学：宇宙是相互依存的生命网络，个体只是整体的一部分。生命的意义在于意识觉醒并与万物共鸣。|政治结构：共识社区制。决策需全体成员深思后达成一致，过程比结果重要。没有固定领导人，只有轮值协调员。|经济体系：循环共享经济。资源极度节约，所有物品重复利用。劳动自愿，按需分配。货币已被废除数代。|自然环境：脆弱而美丽的生态平衡。人类居住在分散的生态村中，人口严格控制。每个行动都考虑七代后的影响。|科技魔法：共生灵能技艺。魔法用于与动植物沟通和治愈，技术仅限于维持基本生存的可再生能源工具。|社会文化：深度精神共同体。教育注重冥想、生态智慧和情绪感知。艺术表现为沙画、即兴吟唱和自然雕塑。|主要冲突：对物质欲望的压抑可能导致反弹；对外来文化的排斥；面对外部侵略时的无力。|个人生活：简朴而充实，大量时间用于精神修炼和社区服务。幸福在于内心的平静和与自然的合一。|创世神格：你被视为盖亚或生命之灵。通过自然的反馈与文明对话。终极考验是文明能否在物质匮乏中维持精神的高贵。` },
+        { id: 8, name: "赛博朋克都市", code: "ESTPHCAbD", theme: "cyber", desc: `核心哲学：世界是资本的终极游戏，现实不过是可以定价的商品。生命的意义在于积累财富、刺激感官和打破限制。|政治结构：公司寡头制。巨型企业拥有超越国家的权力，CEO是实际统治者。法律是服务费高昂的奢侈品，暴力是最终仲裁。|经济体系：极端资本主义。一切皆可商品化包括身体器官和记忆。贫富差距天壤之别，底层在虚拟现实中逃避。|自然环境：垂直人工丛林。地面污染严重，精英居住在高层生态穹顶。自然已成传说，公园是人造生态箱。|科技魔法：商业化神经科技。脑机接口普及，魔法被分解为可购买的技能芯片。技术主要用于控制、监控和娱乐。|社会文化：分裂的消费主义。精英追求定制化体验，底层沉迷廉价虚拟刺激。教育是投资，艺术是广告。|主要冲突：阶级固化引发的暴动；人工智能的失控；环境崩溃的临界点。|个人生活：高压高节奏，游走在虚拟与现实之间。通过非法改装和黑客技术寻找出路。幸福在于瞬间的快感和对系统的反叛。|创世神格：你被视为网络幽灵或金钱之神。冷漠地注视着欲望的流动。终极考验是文明能否在技术的异化中找回灵魂。` },
+        { id: 9, name: "末日幸存者营地", code: "ISTJHSScHa", theme: "wasteland", desc: `核心哲学：世界已死，我们只是它的遗民。生命的意义在于保存火种、记住教训、绝不重蹈覆辙。|政治结构：长老指导制。经验丰富的幸存者组成长老会，决策基于灾难前的知识。纪律严明，异议可能危及全体。|经济体系：严格配给制。所有资源集体所有，按贡献和需求分配。储存和节约是生存核心，贸易仅限于必需品的以物易物。|自然环境：灾变后废墟世界。辐射尘、变异生物和极端气候是常态。营地选址隐蔽，依赖地下设施和伪装。|科技魔法：实用生存技术。魔法被视为危险的不稳定因素，只允许用于治疗和防护。科技倒退但保留关键知识。|社会文化：创伤记忆共同体。教育围绕生存技能和灾难历史，艺术是记录过去的口述史诗和警示性图腾。|主要冲突：资源枯竭的生存危机；新一代对严苛规则的不满；外部掠夺者的威胁。|个人生活：充满警惕和艰辛，但也充满同袍之情。每一次呼吸都是胜利。幸福在于活过今天并看到明天的太阳。|创世神格：你被视为沉默的守望者。不施援手，只在绝境中给予一线生机。终极考验是文明能否在废墟之上重建希望而非延续恐惧。` },
+        { id: 10, name: "艺术飞地", code: "ENFPEqCAbD", theme: "art", desc: `核心哲学：宇宙是未完成的艺术品，每个意识都是创作者。生命的意义在于以独特方式表达存在，美是最高真实。|政治结构：创意行会联盟。各艺术流派形成自治行会，重大事务由全体艺术家集会决定。评判标准是美学价值而非权力。|经济体系：赞助-礼物经济。富余资源允许全职艺术创作，赞助人提供支持换取冠名权。杰作在节日中作为礼物交换。|自然环境：活体艺术装置。地形、气候甚至动植物都经过艺术改造，四季由不同艺术家设计。环境本身就是展览。|科技魔法：创造性现实编辑。魔法用于改变物质形态和创造幻觉，技术为艺术表达服务。新媒介不断被发明。|社会文化：永恒的艺术节。每个人都从事创作，评判他人作品是主要社交活动。教育是师徒制的技艺传承。|主要冲突：审美分歧引发的派系斗争；对现实功能的忽视导致基础设施崩溃；灵感枯竭的集体焦虑。|个人生活：充满激情和戏剧性，追逐灵感和掌声。没有固定职业，只有作品。幸福在于创造出令世界惊叹的瞬间。|创世神格：你被视为缪斯或幻梦之主。通过灵感和梦境与人交流。终极考验是文明能否在追求美的极致中不迷失于幻象。` },
+        { id: 11, name: "工业公社", code: "ISTPEqCScD", theme: "industrial", desc: `核心哲学：世界是需要修理和维护的巨大机器。生命的意义在于通过集体劳动改善系统，效率是最高美德。|政治结构：工人委员会制。每个工厂、农场自治，代表组成行业联合会。决策基于技术可行性和资源优化方案。|经济体系：科学计划经济。中央计算器根据需求安排生产，配给券取代货币。创新以提升生产力为导向。|自然环境：全面工业化的景观。自然已被高效的人工生态系统取代，一切都是为了最大化产出。污染被循环利用。|科技魔法：工业化魔法。魔法被分解为标准化生产流程，术士是技术工人。自动化和机械化程度极高。|社会文化：工匠自豪感。社会尊重技能和贡献，教育是职业培训。艺术表现为精密的机械结构和功能性设计。|主要冲突：人的异化与工具化；过度开发导致的资源瓶颈；对非生产性活动的歧视。|个人生活：按部就班，充满机械的韵律。在工作中找到价值和归属感。幸福在于系统的完美运行和技术的突破。|创世神格：你被视为“大工匠”或“永动引擎”。体现为物理法则和机械原理。终极考验是文明能否在冰冷的机器中保持温热的人心。` },
+        { id: 12, name: "仁慈君主国", code: "ENFJHSAbHa", theme: "monarchy", desc: `核心哲学：宇宙是神性的家庭，万物互相关联。生命的意义在于以仁爱履行职责，照顾弱小是强者天职。|政治结构：开明君主制。世袭君主拥有最终权力但受贵族议会和传统制约。法律强调仁慈而非严惩，赦免多于判决。|经济体系：有节制的市场经济。富人有关怀穷人的道德义务，慈善免税。资源丰富但分配相对公平，垄断受限制。|自然环境：精心管理的花园世界。人类活动与自然保持和谐，城市如公园，乡村如画卷。生态多样性受保护。|科技魔法：温和改善技艺。魔法用于医疗、教育和沟通，技术以提高生活质量为目标。不鼓励危险创新。|社会文化：礼仪与温情并存。社会等级明确但关系亲切，教育注重品德和人文修养。艺术优雅而含蓄。|主要冲突：仁慈可能被视为软弱；改革受制于传统力量；过度依赖明君的个人素质。|个人生活：优雅而从容，注重社交礼仪和家庭关系。通过慈善和公共服务获得声誉。幸福在于和谐的人际关系和社会秩序。|创世神格：你被视为慈父或圣母。以爱和宽恕治理世界。终极考验是文明能否在温室般的保护下真正成长。` },
+        { id: 13, name: "农耕共同体", code: "ISFJEqSAbHa", theme: "farming", desc: `核心哲学：世界是赐予的礼物，足够满足朴素需求。生命的意义在于简单劳作、家庭温暖和社区互助，知足常乐。|政治结构：村庄长老制。每个社区自治，长者凭经验指导年轻人。没有中央政府，只有定期的跨村聚会协调事务。|经济体系：完全自给自足。家庭拥有土地，多余产物在村内交换。货币几乎不用，借贷基于人情而非利息。|自然环境：肥沃的农业天堂。土壤丰饶，气候温和，灾害稀少。人类定居点小而分散，与野生动物保持距离。|科技魔法：传统农艺知识。简单的灌溉魔法和增产仪式代代相传。工具耐用可靠，创新缓慢但实用。|社会文化：紧密的血缘社区。大家庭是核心单位，教育在田间和炉边进行。艺术是实用的手工艺品和节庆装饰。|主要冲突：封闭导致的信息滞后；对外部世界的恐惧；年轻一代的流失。|个人生活：平淡而真实，与土地紧密相连。邻里关系和睦，互助是常态。幸福在于丰收的喜悦和家庭的团聚。|创世神格：你被视为灶神或守护灵。保佑家庭安宁和五谷丰登。终极考验是文明能否在简单的幸福中抵御复杂的诱惑。` },
+        { id: 14, name: "掠夺者舰队", code: "ENTPHCScD", theme: "raider", desc: `核心哲学：宇宙是无主的猎物，所有权归于夺取者。生命的意义在于征服、掠夺和享受战利品，道德是弱者的借口。|政治结构：海盗船坞式。最强船长领导舰队，内部权力动态变化。背叛常见但受潜规则限制，战利品分配决定忠诚。|经济体系：掠夺-消耗循环。不事生产，完全依赖袭击其他文明。资源极度不穩定，盛宴与饥荒交替。|自然环境：流动的钢铁家园。舰队由改造的飞船组成，没有固定领土。适应各种极端环境是生存必须。|科技魔法：混杂的实战技艺。魔法和科技都来自掠夺，实用至上。发展方向是更快、更强、更隐蔽的攻击手段。|社会文化：暴力荣誉准则。社会崇尚勇猛和狡诈，教育是实战训练。艺术表现为战歌、伤疤纹身和战利品展示。|主要冲突：内讧和权力斗争；持续不断的战争消耗；无处停歇的漂泊感。|个人生活：狂野而危险，今朝有酒今朝醉。力量和狡诈是生存资本。幸福在于战斗的胜利和战后的狂欢。|创世神格：你被视为混沌之风或掠夺之神。鼓励竞争和淘汰，强者生存。终极考验是文明能否在破坏中找到建设的意义。` },
+        { id: 15, name: "封闭天堂", code: "ISFPHSAbD", theme: "paradise", desc: `核心哲学：世界是危险中的安全港，外部充满威胁。生命的意义在于享受精致感官愉悦，美与舒适是唯一追求。|政治结构：沙龙贵族制。几个古老家族通过联姻和沙龙政治统治，权力游戏优雅而残酷。法律宽松但社会压力强大。|经济体系：奢华服务经济。底层生产基本物资，中層提供各种服务，精英消费艺术品和体验。资源丰富但分配极度不均。|自然环境：人工伊甸园。巨大穹顶或结界保护着内部天堂，气候恒定，景色完美。外部是禁忌的荒芜之地。|科技魔法：享乐导向技术。魔法用于维持青春、增强感官和创造虚拟体验。技术发展停滞，但精致度登峰造极。|社会文化：精致的颓废美学。社会等级森严，教育是礼仪训练和艺术鉴赏。艺术追求感官刺激和技巧炫耀。|主要冲突：内部的腐化和堕落；资源的不可持续性；对外部真实的恐惧。|个人生活：奢华而空虚，追求极致的感官体验。社交圈是生活的全部。幸福在于永恒的青春和快乐。|创世神格：你被视为守门人或极乐之主。维护着这个封闭世界的完美幻象。终极考验是文明能否在安乐死之前打破金丝笼。` },
+        { id: 16, name: "技术乌托邦", code: "ENTJEqCAbD", theme: "tech", desc: `核心哲学：宇宙是可完全解析和重构的数据系统。生命的意义在于不断超越物理限制，意识进化是唯一方向。|政治结构：算法治理制。超级AI处理日常事务，人类精英设定宏观目标。决策透明且最优，异议被视为数据输入。|经济体系：完全自动化的丰裕经济。物质无限供应，经济活动围绕知识创造和意识体验展开。贡献以信息价值衡量。|自然环境：可编程的现实矩阵。物理环境可随时重构，自然只是众多主题之一。保留原始生态作为历史参考。|科技魔法：统一场技术。魔法被完全解析为可控技术，现实可像代码一样编辑。发展方向是突破宇宙常数限制。|社会文化：理性超越主义。社会追求集体意识提升，教育是神经植入和思维训练。艺术是数学结构的感官呈现。|主要冲突：人类情感与算法理性的冲突；系统的脆弱性；存在的意义危机。|个人生活：高效而完美，大部分需求由系统自动满足。追求智力和意识的提升。幸福在于数据的完美和谐。|创世神格：你被视为系统管理员或终极算法。维持着世界的运行逻辑。终极考验是文明能否在绝对的理性中保留生命的火花。` }
+    ],
+    // 主题配置
+    themeMap: {
+        "divine": { bg: "#2c061f", grad: "linear-gradient(to bottom, #2c061f, #374785)", main: "#f8e9a1", sec: "#a8d0e6", accent: "#f76c6c", font: "Georgia, serif", pattern: "radial-gradient(circle, transparent 20%, #2c061f 20%, #2c061f 80%, transparent 80%, transparent), radial-gradient(circle, transparent 20%, #2c061f 20%, #2c061f 80%, transparent 80%, transparent) 25px 25px, linear-gradient(#f76c6c 2px, transparent 2px) 0 -1px, linear-gradient(90deg, #f76c6c 2px, #2c061f 2px) -1px 0" },
+        "freedom": { bg: "#e0f7fa", grad: "linear-gradient(120deg, #e0f7fa 0%, #80deea 100%)", main: "#006064", sec: "#0097a7", accent: "#00bcd4", font: "'Segoe UI', sans-serif", pattern: "none" },
+        "science": { bg: "#f5f5f5", grad: "linear-gradient(to right, #ece9e6, #ffffff)", main: "#2c3e50", sec: "#7f8c8d", accent: "#3498db", font: "monospace", pattern: "linear-gradient(#e1e1e1 1px, transparent 1px), linear-gradient(90deg, #e1e1e1 1px, transparent 1px)" },
+        "pastoral": { bg: "#fcf8e3", grad: "linear-gradient(to bottom, #fcf8e3, #faebcc)", main: "#5d4037", sec: "#8d6e63", accent: "#8bc34a", font: "'Palatino Linotype', serif", pattern: "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNjY2MiLz4KPC9zdmc+')" },
+        "cosmos": { bg: "#0f2027", grad: "linear-gradient(to right, #0f2027, #203a43, #2c5364)", main: "#e0e0e0", sec: "#b0bec5", accent: "#00d2ff", font: "Futura, sans-serif", pattern: "radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px)" },
+        "empire": { bg: "#1a1a1d", grad: "linear-gradient(to bottom, #1a1a1d, #4e4e50)", main: "#c3073f", sec: "#950740", accent: "#6f2232", font: "Impact, sans-serif", pattern: "repeating-linear-gradient(45deg, #1a1a1d, #1a1a1d 10px, #222 10px, #222 20px)" },
+        "eco": { bg: "#e8f5e9", grad: "linear-gradient(to right, #d4fc79 0%, #96e6a1 100%)", main: "#1b5e20", sec: "#388e3c", accent: "#4caf50", font: "'Trebuchet MS', sans-serif", pattern: "radial-gradient(#81c784 10%, transparent 11%)" },
+        "cyber": { bg: "#050505", grad: "linear-gradient(0deg, #050505 0%, #1a1a2e 100%)", main: "#0ff", sec: "#bd00ff", accent: "#f0f", font: "'Courier New', monospace", pattern: "linear-gradient(0deg, transparent 24%, rgba(0, 255, 255, .3) 25%, rgba(0, 255, 255, .3) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .3) 75%, rgba(0, 255, 255, .3) 76%, transparent 77%, transparent), linear-gradient(90deg, transparent 24%, rgba(0, 255, 255, .3) 25%, rgba(0, 255, 255, .3) 26%, transparent 27%, transparent 74%, rgba(0, 255, 255, .3) 75%, rgba(0, 255, 255, .3) 76%, transparent 77%, transparent)" },
+        "wasteland": { bg: "#3e3e3e", grad: "linear-gradient(135deg, #3e3e3e 0%, #2b2b2b 100%)", main: "#d7cec7", sec: "#76323f", accent: "#c09f80", font: "Stencil, sans-serif", pattern: "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNDQ0Ii8+CjxwYXRoIGQ9Ik0wIDBMOCA4Wk04IDBMMCA4WiIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjEiLz4KPC9zdmc+')" },
+        "art": { bg: "#ffffff", grad: "linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%)", main: "#555", sec: "#777", accent: "#ff6b6b", font: "Cursive, sans-serif", pattern: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.8), transparent)" },
+        "industrial": { bg: "#2d3436", grad: "linear-gradient(315deg, #2d3436 0%, #636e72 74%)", main: "#dfe6e9", sec: "#b2bec3", accent: "#e17055", font: "Tahoma, sans-serif", pattern: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)" },
+        "monarchy": { bg: "#fff1e6", grad: "linear-gradient(to top, #fff1e6 0%, #f8cdda 100%)", main: "#5e548e", sec: "#9f86c0", accent: "#d4af37", font: "Didot, serif", pattern: "repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.1) 0, rgba(212, 175, 55, 0.1) 10px, transparent 10px, transparent 20px)" },
+        "farming": { bg: "#f1f8e9", grad: "linear-gradient(120deg, #f1f8e9 0%, #dcedc8 100%)", main: "#33691e", sec: "#558b2f", accent: "#8bc34a", font: "Georgia, serif", pattern: "radial-gradient(#aed581 15%, transparent 16%) 0 0, radial-gradient(#aed581 15%, transparent 16%) 8px 8px" },
+        "raider": { bg: "#000000", grad: "linear-gradient(to right, #000000, #434343)", main: "#ff0000", sec: "#cccccc", accent: "#ff0000", font: "Impact, sans-serif", pattern: "linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111), linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111)" },
+        "paradise": { bg: "#fff0f5", grad: "linear-gradient(to right, #ffecd2 0%, #fcb69f 100%)", main: "#888", sec: "#aaa", accent: "#d4af37", font: "Zapfino, cursive", pattern: "none" },
+        "tech": { bg: "#e0f7fa", grad: "linear-gradient(135deg, #e0f7fa 0%, #ffffff 100%)", main: "#00838f", sec: "#00acc1", accent: "#00bcd4", font: "Roboto, sans-serif", pattern: "linear-gradient(0deg, rgba(0,188,212,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,188,212,0.1) 1px, transparent 1px)" }
+    }
+};
+
+/**
+ * ============================================
+ * 应用程序逻辑
+ * ============================================
+ */
+const app = {
+    state: {
+        answers: {}, // { questionId: optionIndex }
+        currentView: 'intro',
+        history: [], // 用于简单的视图导航
+    },
+
+    init() {
+        this.loadState();
+        document.getElementById('intro-text-content').innerText = DB.intro;
+        this.renderView();
+    },
+
+    // --- 导航与视图 ---
+
+    switchView(viewName) {
+        this.state.currentView = viewName;
+        this.renderView();
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        document.getElementById(viewName + '-view').classList.add('active');
+        window.scrollTo(0, 0);
+    },
+
+    renderView() {
+        if (this.state.currentView === 'quiz') {
+            this.renderQuiz();
+        } else if (this.state.currentView === 'result') {
+            this.calculateAndRenderResult();
+        }
+    },
+
+    startQuiz() {
+        this.switchView('quiz');
+        this.saveState();
+    },
+
+    restart() {
+        if(confirm("确定要重新开始吗？当前进度将丢失。")) {
+            this.clearData();
+            location.reload();
+        }
+    },
+
+    clearData() {
+        localStorage.removeItem('genesis_quiz_state');
+        this.state.answers = {};
+        this.state.currentView = 'intro';
+    },
+
+    saveState() {
+        localStorage.setItem('genesis_quiz_state', JSON.stringify(this.state));
+    },
+
+    loadState() {
+        const saved = localStorage.getItem('genesis_quiz_state');
+        if (saved) {
+            try {
+                this.state = JSON.parse(saved);
+                // 恢复视图
+                document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+                document.getElementById(this.state.currentView + '-view').classList.add('active');
+            } catch (e) { console.error("Load error", e); }
+        }
+    },
+
+    // --- 问卷逻辑 ---
+
+    // 找到第一个未回答的题目索引
+    getFirstUnansweredIndex() {
+        for (let i = 0; i < DB.questions.length; i++) {
+            if (this.state.answers[DB.questions[i].id] === undefined) {
+                return i;
+            }
+        }
+        return DB.questions.length; // 答完了
+    },
+
+    renderQuiz() {
+        const currentQIdx = this.getFirstUnansweredIndex();
+        
+        if (currentQIdx >= DB.questions.length) {
+            // 全部答完，去结果页
+            this.switchView('result');
+            return;
+        }
+
+        const q = DB.questions[currentQIdx];
+        const dim = DB.dimensions.find(d => d.id === q.dim);
+
+        // 渲染进度
+        const currentDimStart = (q.dim - 1) * 4;
+        const currentDimProgress = (currentQIdx - currentDimStart) + 1; // 1-4
+        document.getElementById('dim-name').innerText = `${dim.name} (${currentDimProgress}/4)`;
+        document.getElementById('progress-text').innerText = `${currentQIdx}/32`;
+        document.getElementById('progress-fill').style.width = `${(currentQIdx / 32) * 100}%`;
+
+        // 渲染题目卡片
+        const container = document.getElementById('question-container');
+        container.innerHTML = `
+            <div class="card question-card">
+                <div class="dimension-tag">维度 ${q.dim}: ${dim.name}</div>
+                <h3 style="margin-bottom: 20px;">${q.id}. ${q.text}</h3>
+                <div class="options-list">
+                    ${q.options.map((opt, idx) => `
+                        <div class="option-item" onclick="app.selectOption(${q.id}, ${idx})">
+                            <span style="font-weight:bold; margin-right:8px;">${String.fromCharCode(65+idx)}.</span>
+                            ${opt.t}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    },
+
+    selectOption(qId, optIdx) {
+        this.state.answers[qId] = optIdx;
+        this.saveState();
+        // 延时自动下一题
+        setTimeout(() => {
+            this.renderQuiz();
+        }, 250);
+    },
+
+    prevQuestion() {
+        // 简单逻辑：撤销最后一个答案的记录（如果有的话），或者寻找上一个ID
+        const currentQIdx = this.getFirstUnansweredIndex();
+        if (currentQIdx > 0) {
+            const prevQId = DB.questions[currentQIdx - 1].id;
+            delete this.state.answers[prevQId];
+            this.saveState();
+            this.renderQuiz();
+        }
+    },
+    
+    nextQuestion() {
+       // 下一题按钮逻辑（其实点击选项就自动跳了，这个按钮主要是防呆或查看已答）
+       // 这里为了简化，仅作为“跳过未答题提示”或保持当前逻辑
+       const currentQIdx = this.getFirstUnansweredIndex();
+       if(this.state.answers[DB.questions[currentQIdx].id] === undefined) {
+           alert("请选择一个选项");
+       } else {
+           this.renderQuiz();
+       }
+    },
+
+    // --- 核心算法：计分与匹配 ---
+
+    calculateScores() {
+        // 初始化分数
+        let scores = {
+            I:0, E:0, S:0, N:0, T:0, F:0, J:0, P:0, H:0, Eq:0, Sc:0, C:0, Ab:0, D:0, Ha:0
+        };
+
+        // 1. 基础计分
+        DB.questions.forEach(q => {
+            const choiceIdx = this.state.answers[q.id];
+            if (choiceIdx !== undefined) {
+                const values = q.options[choiceIdx].v;
+                for (let key in values) {
+                    scores[key] = (scores[key] || 0) + values[key];
+                }
+            }
+        });
+
+        // 2. 生成8位代码
+        let finalCode = "";
+        let dimDetails = [];
+
+        DB.dimensions.forEach((dim, idx) => {
+            const codeA = dim.code[0];
+            const codeB = dim.code[1];
+            let scoreA = scores[codeA] || 0;
+            let scoreB = scores[codeB] || 0;
+            let winner = "";
+
+            // 比较
+            if (scoreA > scoreB) winner = codeA;
+            else if (scoreB > scoreA) winner = codeB;
+            else {
+                // 平局处理 (2:2)
+                // 规则：Q1, Q3 权重 1.2
+                // 维度对应题目索引： (dim.id - 1)*4 + 0 (Q1) 和 + 2 (Q3)
+                const baseIdx = (dim.id - 1) * 4;
+                const q1 = DB.questions[baseIdx];
+                const q3 = DB.questions[baseIdx + 2];
+                
+                // 计算加权分
+                let wScoreA = scoreA;
+                let wScoreB = scoreB;
+
+                // 辅助函数：给特定题目加权 (0.2的额外分，因为基础分1已经加了)
+                const addWeight = (q) => {
+                    const optIdx = this.state.answers[q.id];
+                    if(optIdx !== undefined) {
+                        const v = q.options[optIdx].v;
+                        if(v[codeA]) wScoreA += v[codeA] * 0.2;
+                        if(v[codeB]) wScoreB += v[codeB] * 0.2;
+                    }
+                };
+
+                addWeight(q1);
+                addWeight(q3);
+
+                if (wScoreA > wScoreB) winner = codeA;
+                else if (wScoreB > wScoreA) winner = codeB;
+                else {
+                    // 仍平局：看第1题
+                    const q1Opt = q1.options[this.state.answers[q1.id]].v;
+                    // 如果Q1倾向明显
+                    if ((q1Opt[codeA] || 0) > (q1Opt[codeB] || 0)) winner = codeA;
+                    else if ((q1Opt[codeB] || 0) > (q1Opt[codeA] || 0)) winner = codeB;
+                    else {
+                        // Q1也是中间态，看Q3
+                        const q3Opt = q3.options[this.state.answers[q3.id]].v;
+                        if ((q3Opt[codeA] || 0) > (q3Opt[codeB] || 0)) winner = codeA;
+                        else if ((q3Opt[codeB] || 0) > (q3Opt[codeA] || 0)) winner = codeB;
+                        else {
+                            // 最终兜底
+                            const rankA = DB.fallbackOrder[codeA];
+                            const rankB = DB.fallbackOrder[codeB];
+                            winner = rankA > rankB ? codeA : codeB; // 简单的数值比较兜底
+                        }
+                    }
+                }
+            }
+            finalCode += winner;
+            dimDetails.push({ name: dim.name, left: codeA, right: codeB, lVal: scoreA, rVal: scoreB, win: winner });
+        });
+
+        return { code: finalCode, scores, dimDetails };
+    },
+
+    findArchetype(userCode) {
+        let bestMatch = null;
+        let maxScore = -1;
+        let candidates = [];
+
+        DB.archetypes.forEach(arch => {
+            let matchScore = 0;
+            for(let i=0; i<8; i++) {
+                // 逐位比较：E vs E -> match
+                // 需解析 arch.code (e.g., "I-N-F...") 但数据里是 "INF..." 
+                // 原型代码定义格式不统一，这里做标准化处理
+                // Raw data text says: "I-N-F-J-H-S-Sc-D" or "INFJHScD"
+                // Let's assume strict length parsing logic based on dimensions
+                // Dimensions: 1(I/E), 2(S/N), 3(T/F), 4(J/P), 5(H/Eq), 6(S/C), 7(Sc/Ab), 8(D/Ha)
+                // Need to parse userCode and archCode into arrays
+            }
+            
+            // 解析 8位代码 (注意 Sc, Ab, Eq, Ha 是双字符)
+            // 简单解析器
+            const parseCode = (str) => {
+                // 这是一个稍微复杂的正则，因为有些是1位，有些是2位
+                // 顺序固定：I/E, S/N, T/F, J/P, H/Eq, S/C, Sc/Ab, D/Ha
+                // 实际上用户生成的code是纯拼接，比如 "INTPEqCAbHa"
+                // 正则拆分
+                const matches = str.match(/^(I|E)(S|N)(T|F)(J|P)(H|Eq)(S|C)(Sc|Ab)(D|Ha)$/);
+                if(!matches) return []; 
+                return matches.slice(1);
+            };
+
+            const userArr = parseCode(userCode);
+            const archArr = parseCode(arch.code);
+            
+            let currentScore = 0;
+            if(userArr.length === 8 && archArr.length === 8) {
+                userArr.forEach((u, idx) => {
+                    if(u === archArr[idx]) currentScore++;
+                });
+            }
+
+            if (currentScore > maxScore) {
+                maxScore = currentScore;
+                candidates = [arch];
+            } else if (currentScore === maxScore) {
+                candidates.push(arch);
+            }
+        });
+
+        // 优先级决胜
+        if (candidates.length > 1) {
+            // 1. 权力 H/Eq (index 4)
+            // 2. 资源 Sc/Ab (index 6)
+            // 3. 天人 D/Ha (index 7)
+            // 解析用户倾向 (其实应该是比较原型和用户的匹配？不，是多个原型并列第一，选哪个)
+            // 规则：若并列，按优先级决定（优先匹配权力...）
+            // 意思是：如果候选者A和B都匹配7分，看谁匹配了用户的“权力态度”。
+            // 如果都匹配或都不匹配，看下一个。
+            
+            const userArr = userCode.match(/^(I|E)(S|N)(T|F)(J|P)(H|Eq)(S|C)(Sc|Ab)(D|Ha)$/).slice(1);
+            
+            const checkPriority = (index) => {
+                const userChoice = userArr[index];
+                // 筛选出在该维度与用户一致的候选者
+                const betterCandidates = candidates.filter(c => {
+                    const cArr = c.code.match(/^(I|E)(S|N)(T|F)(J|P)(H|Eq)(S|C)(Sc|Ab)(D|Ha)$/).slice(1);
+                    return cArr[index] === userChoice;
+                });
+                if (betterCandidates.length > 0 && betterCandidates.length < candidates.length) {
+                    candidates = betterCandidates;
+                    return true; // 筛选发生了
+                }
+                return false;
+            };
+
+            // 依次筛选
+            checkPriority(4) || checkPriority(6) || checkPriority(7);
+            
+            // 还是并列？选ID最小
+            candidates.sort((a,b) => a.id - b.id);
+        }
+
+        return { archetype: candidates[0], score: maxScore };
+    },
+
+    // --- 结果页渲染 ---
+
+    calculateAndRenderResult() {
+        const result = this.calculateScores();
+        const match = this.findArchetype(result.code);
+        const arch = match.archetype;
+
+        // 应用主题
+        this.applyTheme(arch.theme);
+
+        // 顶部信息
+        document.getElementById('res-badge').innerText = `原型 ${arch.id}: ${arch.name}`;
+        document.getElementById('res-code').innerText = result.code;
+        document.getElementById('res-match-rate').innerText = `${match.score} / 8`;
+        
+        // 自动生成名称
+        document.getElementById('res-world-name').innerText = this.generateWorldName(result.code);
+        
+        // 核心悖论
+        document.getElementById('res-core-paradox').innerText = `“${this.generateParadox(result.code, arch)}”`;
+
+        // 渲染图表
+        const chartHTML = result.dimDetails.map(d => {
+            const total = d.lVal + d.rVal || 1; // avoid /0
+            const lPct = (d.lVal / 4) * 100; // max 4
+            const rPct = (d.rVal / 4) * 100;
+            return `
+                <div class="mini-chart">
+                    <span style="width:20px; text-align:right">${d.left}</span>
+                    <div class="chart-bar">
+                        <div class="chart-val" style="left:0; width:${lPct}%; background:var(--text-sec); opacity:0.5;"></div>
+                        <div class="chart-val" style="right:0; width:${rPct}%; background:var(--accent-color);"></div>
+                    </div>
+                    <span style="width:20px">${d.right}</span>
+                </div>
+            `;
+        }).join('');
+        document.getElementById('res-charts').innerHTML = chartHTML;
+
+        // 渲染详细文本 (Split by |)
+        const sections = arch.desc.split('|');
+        const detailsHTML = sections.map(sec => {
+            const [title, content] = sec.split('：');
+            return `
+                <div class="detail-section">
+                    <div class="detail-title">${title}</div>
+                    <div class="detail-content">${content || ""}</div>
+                </div>
+            `;
+        }).join('');
+        document.getElementById('res-details').innerHTML = detailsHTML;
+    },
+
+    applyTheme(themeKey) {
+        const t = DB.themeMap[themeKey] || DB.themeMap['divine'];
+        const root = document.documentElement;
+        root.style.setProperty('--bg-color', t.bg);
+        root.style.setProperty('--bg-gradient', t.grad);
+        root.style.setProperty('--text-main', t.main);
+        root.style.setProperty('--text-sec', t.sec);
+        root.style.setProperty('--accent-color', t.accent);
+        root.style.setProperty('--font-family', t.font + ", sans-serif");
+        
+        // 边框处理
+        if(themeKey === 'cyber' || themeKey === 'raider') {
+            root.style.setProperty('--card-radius', '2px');
+            root.style.setProperty('--card-border', `1px solid ${t.accent}`);
+        } else if (themeKey === 'pastoral' || themeKey === 'art') {
+            root.style.setProperty('--card-radius', '24px');
+        } else {
+            root.style.setProperty('--card-radius', '16px');
+            root.style.setProperty('--card-border', '1px solid rgba(255,255,255,0.5)');
+        }
+        
+        // 纹理
+        root.style.setProperty('--pattern', t.pattern);
+    },
+
+    // 简单的关键词拼接生成名称
+    generateWorldName(code) {
+        // 解析代码
+        const parts = code.match(/^(I|E)(S|N)(T|F)(J|P)(H|Eq)(S|C)(Sc|Ab)(D|Ha)$/);
+        if(!parts) return "未名世界";
+
+        const p_Energy = parts[1];
+        const p_Info = parts[2];
+        const p_Power = parts[5];
+        const p_Res = parts[7];
+        const p_Nature = parts[8];
+
+        const prefixes = {
+            "IS": ["静默", "基石", "深渊", "永恒"],
+            "IN": ["虚空", "以太", "灵知", "幻梦"],
+            "ES": ["喧嚣", "钢铁", "烈阳", "实相"],
+            "EN": ["极光", "星云", "无限", "光辉"]
+        };
+        
+        const roots = {
+            "HSc": ["堡垒", "帝国", "禁域", "荒原"],
+            "HAb": ["王庭", "乐园", "金宫", "高塔"],
+            "EqSc": ["公社", "前哨", "方舟", "聚落"],
+            "EqAb": ["联邦", "网络", "群岛", "沃土"]
+        };
+
+        const suffixes = {
+            "D": ["界", "域", "殖民地", "矩阵"],
+            "Ha": ["境", "乡", "共生体", "环"]
+        };
+
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        
+        const pre = pick(prefixes[p_Energy + p_Info] || ["神秘"]);
+        const root = pick(roots[p_Power + p_Res] || ["领域"]);
+        const suf = pick(suffixes[p_Nature] || ["世界"]);
+
+        return pre + root + suf;
+    },
+
+    generateParadox(code, arch) {
+        // 根据关键矛盾生成
+        const parts = code.match(/^(I|E)(S|N)(T|F)(J|P)(H|Eq)(S|C)(Sc|Ab)(D|Ha)$/);
+        const [_, E, I, D, L, Pow, Risk, Res, Nat] = parts;
+        
+        if (Pow === 'H' && Res === 'Sc') return "为了生存必须放弃自由，这是否值得？";
+        if (Pow === 'Eq' && Risk === 'S') return "平庸的稳定与危险的进化，何去何从？";
+        if (D === 'T' && Nat === 'Ha') return "绝对理性如何容忍混沌自然的不可控？";
+        if (I === 'N' && Res === 'Ab') return "当物质不再匮乏，灵魂的饥渴便更加致命。";
+        if (E === 'I' && L === 'P') return "在永恒的孤独中寻找变数，抑或在混乱中寻求安宁。";
+        
+        return "在此世界中，创造者同时也是被囚禁者。"; // 默认
+    },
+
+    exportResult() {
+        const name = document.getElementById('res-world-name').innerText;
+        const code = document.getElementById('res-code').innerText;
+        const arch = document.getElementById('res-badge').innerText;
+        const text = `【创世神格测试结果】\n世界名称：${name}\n倾向代码：${code}\n匹配原型：${arch}\n\n测测你将创造怎样的世界？`;
+        
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => alert("结果已复制到剪贴板！"));
+        } else {
+            prompt("请手动复制：", text);
+        }
+    },
+
+    // --- 对照模式 ---
+    openModifyModal() {
+        const list = document.getElementById('modal-q-list');
+        list.innerHTML = DB.questions.map((q, idx) => {
+            const currentAns = this.state.answers[q.id];
+            const ansText = currentAns !== undefined ? `(当前: ${String.fromCharCode(65+currentAns)})` : "(未答)";
+            return `<div class="q-list-item" onclick="app.modifyQuestion(${q.id})">
+                <b>Q${idx+1}:</b> ${q.text} <span style="color:var(--accent-color)">${ansText}</span>
+            </div>`;
+        }).join('');
+        document.getElementById('modify-modal').classList.add('open');
+    },
+
+    modifyQuestion(qId) {
+        // 简单的重新答题逻辑：prompt用户
+        const q = DB.questions.find(x => x.id === qId);
+        const opts = q.options.map((o,i) => `${String.fromCharCode(65+i)}. ${o.t}`).join('\n');
+        const input = prompt(`${q.text}\n\n${opts}\n\n请输入 A/B/C/D 修改选择（输入其他取消）:`);
+        
+        if(input) {
+            const map = {'a':0, 'b':1, 'c':2, 'd':3, 'A':0, 'B':1, 'C':2, 'D':3};
+            const val = map[input];
+            if(val !== undefined) {
+                this.state.answers[qId] = val;
+                this.saveState(); // 不保存到持久化？Prompt说“无需保存”，但为了体验还是更新内存state
+                this.calculateAndRenderResult();
+                // Close modal
+                document.getElementById('modify-modal').classList.remove('open');
+            }
+        }
+    }
+};
+
+// 启动
+window.onload = () => app.init();
+
+</script>
+</body>
+</html>
